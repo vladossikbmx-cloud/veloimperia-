@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELOIMPERIA — Калькулятор підбору велосипеда</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        velo: {
+                            orange: '#ff7f11',
+                            dark: '#1f1c1a'
+                        },
+                        slate: {
+                            850: '#172033',
+                            925: '#0c1220'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Кастомні стилі для повзунків у фірмовому стилі VELOIMPERIA */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -8px;
+            background-color: #1f1c1a;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 3px solid #ff7f11;
+            box-shadow: 0 2px 6px rgba(24, 24, 27, 0.25);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background-color: #27272a;
+        }
+        input[type="range"]::-moz-range-track {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-moz-range-thumb {
+            background-color: #1f1c1a;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: 3px solid #ff7f11;
+            box-shadow: 0 2px 6px rgba(24, 24, 27, 0.25);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Прихований скролбар для горизонтальної стрічки брендів */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-[#ff7f11] text-zinc-900 min-h-screen antialiased selection:bg-zinc-900 selection:text-amber-300">
+
+    <!-- Чиста верхня шапка з логотипом VELOIMPERIA 1-в-1 та адресою під ним -->
+    <header class="relative bg-[#ff7f11] pt-4 pb-10 sm:pt-6 sm:pb-12 px-4">
+        <div class="max-w-3xl mx-auto flex flex-col items-center justify-center">
+            <!-- Точний векторний логотип VELOIMPERIA (чіткий ланцюг-«вісімки») -->
+            <svg viewBox="0 0 500 390" class="w-[300px] sm:w-[390px] h-auto select-none" aria-label="VELOIMPERIA SHOP SERVICE">
+                <defs>
+                    <style>
+                        .vi-title {
+                            font-family: 'Arial Narrow', 'Impact', 'Helvetica Condensed', sans-serif;
+                            font-weight: 900;
+                            fill: #1f1c1a;
+                        }
+                    </style>
+                </defs>
+
+                <!-- Чіткий велосипедний ланцюг: окремі ланки-«вісімки» (генеруються точно по дугах) -->
+                <g id="chain-group">
+                    <!-- Гострі бокові крила-стрілки (верхні) -->
+                    <polygon points="8,154 74,140 74,154" fill="#1f1c1a"/>
+                    <polygon points="492,154 426,140 426,154" fill="#1f1c1a"/>
+
+                    <!-- Гострі бокові крила-стрілки (нижні) -->
+                    <polygon points="8,236 74,236 74,250" fill="#1f1c1a"/>
+                    <polygon points="492,236 426,236 426,250" fill="#1f1c1a"/>
+
+                    <!-- Контейнер, куди скрипт додасть чіткі ланки ланцюга по колу -->
+                    <g id="chain-links"></g>
+                </g>
+
+                <!-- Три гори з помаранчевими схилами -->
+                <g>
+                    <!-- Ліва гора -->
+                    <polygon points="122,146 172,88 214,146" fill="#1f1c1a"/>
+                    <polygon points="172,94 182,110 170,122 162,146 146,146 164,116" fill="#ff7f11"/>
+                    <!-- Права гора -->
+                    <polygon points="282,146 328,92 378,146" fill="#1f1c1a"/>
+                    <polygon points="328,98 340,115 328,125 336,146 318,146 318,122" fill="#ff7f11"/>
+                    <!-- Центральна головна гора -->
+                    <polygon points="168,146 250,62 332,146" fill="#1f1c1a"/>
+                    <polygon points="250,70 266,98 252,110 264,132 246,120 236,146 218,146 238,112 228,100" fill="#ff7f11"/>
+                </g>
+
+                <!-- Горизонтальна лінія під горами -->
+                <rect x="112" y="148" width="276" height="5" rx="2.5" fill="#1f1c1a"/>
+
+                <!-- Головний напис VELOIMPERIA (високий, вузький, чіткий як на фото) -->
+                <text x="250" y="228" text-anchor="middle" class="vi-title" font-size="82" letter-spacing="4" transform="translate(250 0) scale(0.92 1) translate(-250 0)">VELOIMPERIA</text>
+
+                <!-- Підписи SHOP та SERVICE -->
+                <text x="150" y="268" text-anchor="middle" class="vi-title" font-size="24" letter-spacing="1.8">SHOP</text>
+                <text x="350" y="268" text-anchor="middle" class="vi-title" font-size="24" letter-spacing="1.8">SERVICE</text>
+
+                <!-- Силует велосипеда (круїзер / класичний, точно між SHOP і SERVICE) -->
+                <g transform="translate(196, 260)" fill="none" stroke="#1f1c1a" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Заднє колесо -->
+                    <circle cx="20" cy="46" r="18" stroke-width="2.8"/>
+                    <circle cx="20" cy="46" r="3.2" fill="#1f1c1a" stroke="none"/>
+                    <!-- Переднє колесо -->
+                    <circle cx="88" cy="46" r="18" stroke-width="2.8"/>
+                    <circle cx="88" cy="46" r="3.2" fill="#1f1c1a" stroke="none"/>
+                    <!-- Крила -->
+                    <path d="M2 41 A21 21 0 0 1 38 36" stroke-width="2"/>
+                    <path d="M70 36 A21 21 0 0 1 106 41" stroke-width="2"/>
+                    <!-- Нижня вигнута рама (круїзер) -->
+                    <path d="M20 46 L50 46 Q60 28 69 16" stroke-width="3"/>
+                    <!-- Верхня вигнута труба -->
+                    <path d="M20 46 Q35 28 69 16" stroke-width="3"/>
+                    <!-- Підсідельна труба -->
+                    <path d="M50 46 L37 14" stroke-width="3"/>
+                    <!-- Вилка -->
+                    <path d="M69 16 L88 46" stroke-width="3"/>
+                    <!-- Кермо -->
+                    <path d="M69 16 L65 6 C65 2 73 1 80 4" stroke-width="3"/>
+                    <!-- Сідло -->
+                    <path d="M29 12 C34 10 42 12 45 14" stroke-width="3.6"/>
+                    <!-- Зірка та педаль -->
+                    <circle cx="50" cy="46" r="4.8" stroke-width="1.8"/>
+                    <line x1="50" y1="46" x2="52" y2="55" stroke-width="2.2"/>
+                </g>
+            </svg>
+
+            <!-- Адреса магазину прямо під логотипом (акуратна, трохи менша) -->
+            <a href="https://maps.google.com/?q=Дніпро,+проспект+Олександра+Поля,+106"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="mt-2 inline-flex items-center gap-1.5 bg-[#1f1c1a] text-[#ff7f11] hover:bg-zinc-900 transition-colors px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-wide shadow-md">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>м. Дніпро, просп. Олександра Поля, 106</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Основний контейнер (злегка заїжджає на шапку) -->
+    <div class="relative z-20 max-w-3xl mx-auto px-4 -mt-5 sm:-mt-6 pb-8 sm:px-6">
+
+        <!-- Головна картка -->
+        <main class="bg-white border border-orange-200/80 rounded-3xl p-5 sm:p-8 shadow-2xl shadow-zinc-950/15">
+
+            <!-- 1. Вибір типу велосипеда -->
+            <section class="mb-7">
+                <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">
+                    1. Оберіть тип велосипеда
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="bike-type-tabs">
+                    <button type="button" data-type="kids"
+                        class="tab-btn px-3 py-3 rounded-xl border-2 text-sm font-bold transition-all duration-150 bg-[#1f1c1a] border-[#1f1c1a] text-[#ff6e00] shadow-md">
+                        Дитячі / Підліткові
+                    </button>
+                    <button type="button" data-type="mtb"
+                        class="tab-btn px-3 py-3 rounded-xl border-2 text-sm font-bold transition-all duration-150 bg-zinc-50 border-zinc-200 text-zinc-700 hover:border-[#ff6e00]">
+                        Крос-кантрі / MTB
+                    </button>
+                    <button type="button" data-type="gravel"
+                        class="tab-btn px-3 py-3 rounded-xl border-2 text-sm font-bold transition-all duration-150 bg-zinc-50 border-zinc-200 text-zinc-700 hover:border-[#ff6e00]">
+                        Гревел
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. Параметри зросту та інсіму -->
+            <section class="space-y-5 mb-7">
+                <!-- Зріст -->
+                <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-4 mb-3">
+                        <div>
+                            <label for="height-input" class="block text-sm sm:text-base font-bold text-zinc-900">
+                                Зріст велосипедиста
+                            </label>
+                            <span class="text-xs text-zinc-500">від 90 до 210 см</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border-2 border-zinc-200 rounded-xl px-3 py-1.5 focus-within:border-[#ff6e00] transition-colors">
+                            <input type="number" id="height-input" min="90" max="210" value="150"
+                                class="w-14 bg-transparent text-right text-lg font-extrabold text-zinc-900 focus:outline-none">
+                            <span class="text-sm text-zinc-500 font-semibold">см</span>
+                        </div>
+                    </div>
+                    <input type="range" id="height-range" min="90" max="210" value="150" class="w-full">
+                    <div class="flex justify-between text-[11px] text-zinc-400 mt-1.5 font-semibold">
+                        <span>90 см</span>
+                        <span>130 см</span>
+                        <span>170 см</span>
+                        <span>210 см</span>
+                    </div>
+                </div>
+
+                <!-- Інсім -->
+                <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <div>
+                            <label for="inseam-input" class="block text-sm sm:text-base font-bold text-zinc-900">
+                                Довжина внутрішньої сторони ноги (інсім)
+                            </label>
+                            <button type="button" id="toggle-help-btn" class="inline-flex items-center gap-1.5 text-xs text-orange-600 hover:text-orange-500 font-bold mt-1 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Як правильно виміряти?
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border-2 border-zinc-200 rounded-xl px-3 py-1.5 focus-within:border-[#ff6e00] transition-colors shrink-0">
+                            <input type="number" id="inseam-input" min="35" max="105" value="70"
+                                class="w-14 bg-transparent text-right text-lg font-extrabold text-zinc-900 focus:outline-none">
+                            <span class="text-sm text-zinc-500 font-semibold">см</span>
+                        </div>
+                    </div>
+
+                    <!-- Перемикач швидкого підбору без інсіму -->
+                    <label class="inline-flex items-center gap-2.5 mb-3 cursor-pointer select-none group">
+                        <input type="checkbox" id="auto-inseam-checkbox" class="w-4 h-4 rounded border-zinc-300 text-[#ff6e00] focus:ring-[#ff6e00] accent-[#ff6e00] cursor-pointer">
+                        <span class="text-xs sm:text-sm font-semibold text-zinc-700 group-hover:text-zinc-900 transition-colors">
+                            Не знаю інсім <span class="text-zinc-400 font-normal">(підставити автоматично за зростом)</span>
+                        </span>
+                    </label>
+
+                    <!-- Повідомлення про автоматичний режим -->
+                    <div id="auto-inseam-note" class="hidden mb-3 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2 font-medium fade-in">
+                        ✨ Розраховано приблизно за середніми пропорціями зросту (46%). Для максимальної точності радимо виміряти інсім при першій нагоді.
+                    </div>
+
+                    <!-- Розкривна підказка з інструкцією -->
+                    <div id="inseam-help-box" class="hidden mb-4 bg-orange-50 border border-orange-300 rounded-xl p-3.5 text-xs sm:text-sm text-zinc-800 fade-in">
+                        <div class="font-bold text-zinc-950 mb-1.5">Інструкція з книгою біля стіни (займе 1 хвилину):</div>
+                        <ol class="list-decimal list-inside space-y-1 text-zinc-700">
+                            <li>Станьте спиною до стіни <strong>босоніж</strong>, ноги на ширині ~15–20 см.</li>
+                            <li>Затисніть між ніг книгу з твердим корінцем, притиснувши її <strong>щільно вгору</strong> до промежини (як сідло) і рівно до стіни.</li>
+                            <li>Поставте позначку олівцем по верхньому краю книги.</li>
+                            <li>Виміряйте рулеткою відстань від підлоги до позначки — це і є <strong>інсім</strong>.</li>
+                        </ol>
+                    </div>
+
+                    <input type="range" id="inseam-range" min="35" max="105" value="70" class="w-full">
+                    <div class="flex justify-between text-[11px] text-zinc-400 mt-1.5 font-semibold">
+                        <span>35 см</span>
+                        <span>60 см</span>
+                        <span>85 см</span>
+                        <span>105 см</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Кнопка ручного запуску -->
+            <button type="button" id="calculate-btn"
+                class="w-full py-3.5 px-6 rounded-2xl bg-[#1f1c1a] hover:bg-zinc-800 active:scale-[0.99] text-[#ff6e00] font-extrabold text-base shadow-lg shadow-zinc-950/20 transition-all duration-150 mb-7">
+                Підібрати розмір
+            </button>
+
+            <!-- 3. Блок результатів -->
+            <section id="results-section" class="border-t border-zinc-200 pt-7 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base sm:text-lg font-extrabold text-zinc-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#ff6e00] inline-block"></span>
+                        Рекомендовані параметри
+                    </h2>
+                    <span id="result-category-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-zinc-900 border border-orange-300">
+                        Дитячі / Підліткові
+                    </span>
+                </div>
+
+                <!-- Картки з головними цифрами -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-4">
+                    <!-- Картка: Колеса -->
+                    <div class="bg-zinc-50 border border-zinc-200 rounded-2xl p-5 flex flex-col justify-between">
+                        <div class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2">
+                            Розмір коліс
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="res-wheels" class="text-3xl sm:text-4xl font-black text-orange-600 tracking-tight">24"</span>
+                            <span id="res-wheels-alt" class="text-sm font-semibold text-zinc-500"></span>
+                        </div>
+                        <div id="res-wheels-note" class="text-xs text-zinc-500 mt-2">
+                            Ідеальний підлітковий розмір (приблизно 8–12 років)
+                        </div>
+                    </div>
+
+                    <!-- Картка: Рама -->
+                    <div class="bg-[#1f1c1a] border border-zinc-900 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#ff6e00] mb-2">
+                            Розмір рами
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-2.5">
+                            <span id="res-frame-inch" class="text-3xl sm:text-4xl font-black text-white tracking-tight">14"</span>
+                            <span id="res-frame-letter" class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#ff6e00] text-[#1f1c1a] text-lg font-black">
+                                XS
+                            </span>
+                            <span id="res-frame-cm" class="hidden text-base font-bold text-orange-300"></span>
+                        </div>
+                        <div id="res-frame-note" class="text-xs text-zinc-400 mt-2">
+                            Розраховано за вашим інсімом та типом велосипеда
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Порада для батьків -->
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 text-xs sm:text-sm text-zinc-700 flex gap-3 items-start">
+                    <div class="w-8 h-8 rounded-xl bg-[#ff6e00] text-[#1f1c1a] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-bold text-zinc-950 mb-0.5">Порада щодо стендоверу та вибору «на виріст»</div>
+                        <p id="res-tip-text" class="text-zinc-700 leading-relaxed">
+                            Коли дитина стоїть над рамою обома ногами на землі, між промежиною і верхньою трубою має залишатися зазор 3–5 см. Це головне правило безпеки.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Компактна горизонтальна стрічка логотипів брендів (в 1 лінію) -->
+        <footer class="mt-5">
+            <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar bg-white/95 backdrop-blur-sm border border-orange-200/80 rounded-2xl px-3 py-2.5 shadow-lg shadow-zinc-950/10">
+                <!-- TREK -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="TREK">
+                    <svg viewBox="0 0 100 72" class="h-8 w-auto" aria-label="TREK">
+                        <path d="M50 4 C35 4 24 8 24 8 C24 31 31 46 50 53 C69 46 76 31 76 8 C76 8 65 4 50 4 Z" fill="#dc2626" stroke="#9ca3af" stroke-width="2.5"/>
+                        <path d="M50 9 L53 48 M43 10 L39 43 M57 10 L61 43 M36 12 L29 34 M64 12 L71 34" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                        <text x="50" y="68" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="18" font-weight="900" font-style="italic" letter-spacing="1.5" fill="#18181b">TREK</text>
+                    </svg>
+                </div>
+
+                <!-- ORBEA -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="ORBEA">
+                    <svg viewBox="0 0 140 44" class="h-5 w-auto" aria-label="ORBEA">
+                        <text x="70" y="29" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="2.5" fill="#18181b">ORBEA</text>
+                    </svg>
+                </div>
+
+                <!-- MERIDA -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="MERIDA">
+                    <svg viewBox="0 0 130 62" class="h-7 w-auto" aria-label="MERIDA">
+                        <path d="M40 31 L65 6 L90 31 L77 31 L65 19 L53 31 Z" fill="#84cc16"/>
+                        <path d="M51 31 L65 21 L79 31 Z" fill="#84cc16"/>
+                        <path d="M43 29 Q55 21 65 26 Q75 31 87 23" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                        <text x="65" y="54" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="20" font-weight="900" font-style="italic" letter-spacing="1.2" fill="#18181b">MERIDA</text>
+                    </svg>
+                </div>
+
+                <!-- LEON -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="LEON">
+                    <svg viewBox="0 0 100 66" class="h-8 w-auto" aria-label="LEON">
+                        <polygon points="39,8 50,8 43,40 32,40" fill="#18181b"/>
+                        <polygon points="52,29 63,29 60.5,40 49.5,40" fill="#18181b"/>
+                        <text x="50" y="59" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="2" fill="#27272a">LEON</text>
+                    </svg>
+                </div>
+
+                <!-- DISCOVERY -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="DISCOVERY">
+                    <svg viewBox="0 0 120 68" class="h-8 w-auto" aria-label="DISCOVERY">
+                        <circle cx="60" cy="24" r="19" fill="#18181b"/>
+                        <circle cx="60" cy="24" r="16" fill="none" stroke="#ffffff" stroke-width="1.2"/>
+                        <rect x="26" y="18" width="68" height="12" rx="1.5" fill="#18181b" stroke="#ffffff" stroke-width="1.5"/>
+                        <text x="60" y="27.2" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="8.6" font-weight="900" letter-spacing="0.4" fill="#ffffff">DISCOVERY</text>
+                        <text x="60" y="37" text-anchor="middle" font-family="Arial, sans-serif" font-size="4.2" font-weight="700" letter-spacing="1.2" fill="#e4e4e7">BICYCLES</text>
+                        <text x="60" y="60" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" font-weight="800" letter-spacing="1" fill="#27272a">DISCOVERY</text>
+                    </svg>
+                </div>
+
+                <!-- DOROZHNIK -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="DOROZHNIK">
+                    <svg viewBox="0 0 120 68" class="h-8 w-auto" aria-label="DOROZHNIK">
+                        <path d="M60 4 L77 10 L81 17 L76 31 C72 40 65 44 60 47 C55 44 48 40 44 31 L39 17 L43 10 Z" fill="#18181b" stroke="#52525b" stroke-width="1.5"/>
+                        <rect x="37" y="15" width="46" height="11" rx="2" fill="#ffffff" stroke="#18181b" stroke-width="1.2"/>
+                        <text x="60" y="12.5" text-anchor="middle" font-family="Georgia, serif" font-size="5" font-weight="700" fill="#e4e4e7">1998</text>
+                        <text x="60" y="23.2" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" font-style="italic" font-weight="700" fill="#18181b">Dorozhnik</text>
+                        <text x="60" y="39" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-style="italic" font-weight="700" fill="#ffffff">D</text>
+                        <text x="60" y="61" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="0.8" fill="#27272a">DOROZHNIK</text>
+                    </svg>
+                </div>
+
+                <!-- SPACE -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="SPACE">
+                    <svg viewBox="0 0 100 66" class="h-8 w-auto" aria-label="SPACE">
+                        <path d="M51 7 H44 C38 7 35 10 35 16 V22 C35 26 38 28 43 28 H49 L51 22 H42 V15 H49 Z" fill="#18181b"/>
+                        <path d="M49 41 H56 C62 41 65 38 65 32 V26 C65 22 62 20 57 20 H51 L49 26 H58 V33 H51 Z" fill="#18181b"/>
+                        <text x="50" y="59" text-anchor="middle" font-family="Arial, sans-serif" font-size="13.5" font-weight="800" letter-spacing="1.6" fill="#27272a">SPACE</text>
+                    </svg>
+                </div>
+
+                <!-- FORMULA -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="FORMULA">
+                    <svg viewBox="0 0 120 66" class="h-8 w-auto" aria-label="FORMULA">
+                        <path d="M46 9 H77 C79 9 80 11 79 14 C77 24 68 33 56 33 H37 C35 33 34 31 36 28 L43 18 H61 L63 14 H48 Z" fill="#18181b"/>
+                        <text x="60" y="42" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="9.5" font-weight="900" font-style="italic" letter-spacing="1" fill="#18181b">FORMULA</text>
+                        <text x="60" y="60" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" font-weight="800" letter-spacing="1" fill="#27272a">FORMULA</text>
+                    </svg>
+                </div>
+
+                <!-- CYCLONE -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="CYCLONE">
+                    <svg viewBox="0 0 155 44" class="h-5 w-auto" aria-label="CYCLONE">
+                        <text x="77.5" y="29" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="22" font-weight="900" font-style="italic" letter-spacing="1.8" fill="#18181b" transform="skewX(-8)">CYCLONE</text>
+                    </svg>
+                </div>
+
+                <!-- KINETIC -->
+                <div class="shrink-0 flex items-center justify-center px-1.5" title="KINETIC">
+                    <svg viewBox="0 0 145 44" class="h-5 w-auto" aria-label="KINETIC">
+                        <text x="72.5" y="29" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="21" font-weight="900" font-style="italic" letter-spacing="2.8" fill="#18181b" transform="skewX(-12)">KINETIC</text>
+                    </svg>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Генерація чіткого велосипедного ланцюга у вигляді ланок-«вісімок» по верхній та нижній дугах
+            function renderBikeChain() {
+                const container = document.getElementById('chain-links');
+                if (!container) return;
+
+                const svgNS = 'http://www.w3.org/2000/svg';
+                const cx = 250;
+                const cy = 195;
+                const r = 172;
+                const pinCount = 13; // кількість пінів на одній дузі (верх або низ)
+
+                function addArcChain(startDeg, endDeg) {
+                    const points = [];
+                    for (let i = 0; i < pinCount; i++) {
+                        const t = i / (pinCount - 1);
+                        const deg = startDeg + (endDeg - startDeg) * t;
+                        const rad = deg * (Math.PI / 180);
+                        points.push({
+                            x: cx + r * Math.cos(rad),
+                            y: cy + r * Math.sin(rad)
+                        });
+                    }
+
+                    // 1) Прямі «шийки» ланок між сусідніми пінами (звуження, як у справжньому ланцюгу)
+                    for (let i = 0; i < points.length - 1; i++) {
+                        const p1 = points[i];
+                        const p2 = points[i + 1];
+                        const plate = document.createElementNS(svgNS, 'line');
+                        plate.setAttribute('x1', p1.x.toFixed(1));
+                        plate.setAttribute('y1', p1.y.toFixed(1));
+                        plate.setAttribute('x2', p2.x.toFixed(1));
+                        plate.setAttribute('y2', p2.y.toFixed(1));
+                        plate.setAttribute('stroke', '#1f1c1a');
+                        // Чергування зовнішньої та внутрішньої пластини для чіткої геометрії ланцюга
+                        plate.setAttribute('stroke-width', i % 2 === 0 ? '18' : '13');
+                        plate.setAttribute('stroke-linecap', 'butt');
+                        container.appendChild(plate);
+                    }
+
+                    // 2) Округлі «вушка» ланок навколо кожного піна (дають виразний хвилястий силует)
+                    points.forEach(p => {
+                        const outer = document.createElementNS(svgNS, 'circle');
+                        outer.setAttribute('cx', p.x.toFixed(1));
+                        outer.setAttribute('cy', p.y.toFixed(1));
+                        outer.setAttribute('r', '14.5');
+                        outer.setAttribute('fill', '#1f1c1a');
+                        container.appendChild(outer);
+                    });
+
+                    // 3) Світло-помаранчеві отвори (піни) всередині кожної ланки
+                    points.forEach(p => {
+                        const pin = document.createElementNS(svgNS, 'circle');
+                        pin.setAttribute('cx', p.x.toFixed(1));
+                        pin.setAttribute('cy', p.y.toFixed(1));
+                        pin.setAttribute('r', '6');
+                        pin.setAttribute('fill', '#ff7f11');
+                        container.appendChild(pin);
+                    });
+                }
+
+                // Верхня дуга ланцюга (від лівого до правого крила)
+                addArcChain(198, 342);
+                // Нижня дуга ланцюга
+                addArcChain(18, 162);
+            }
+
+            renderBikeChain();
+
+            // Дані категорій
+            const bikeTypes = {
+                kids: {
+                    name: 'Дитячі / Підліткові',
+                    coeff: 0.215,
+                    showCm: false
+                },
+                mtb: {
+                    name: 'Крос-кантрі / MTB',
+                    coeff: 0.226,
+                    showCm: false
+                },
+                gravel: {
+                    name: 'Гревел',
+                    coeff: 0.65,
+                    showCm: true
+                }
+            };
+
+            // Стан калькулятора
+            const state = {
+                type: 'kids',
+                height: 150,
+                inseam: 70,
+                autoInseam: false
+            };
+
+            // Елементи інтерфейсу
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const heightInput = document.getElementById('height-input');
+            const heightRange = document.getElementById('height-range');
+            const inseamInput = document.getElementById('inseam-input');
+            const inseamRange = document.getElementById('inseam-range');
+            const autoInseamCheckbox = document.getElementById('auto-inseam-checkbox');
+            const autoInseamNote = document.getElementById('auto-inseam-note');
+            const toggleHelpBtn = document.getElementById('toggle-help-btn');
+            const inseamHelpBox = document.getElementById('inseam-help-box');
+            const calculateBtn = document.getElementById('calculate-btn');
+
+            const badgeEl = document.getElementById('result-category-badge');
+            const resWheels = document.getElementById('res-wheels');
+            const resWheelsAlt = document.getElementById('res-wheels-alt');
+            const resWheelsNote = document.getElementById('res-wheels-note');
+            const resFrameInch = document.getElementById('res-frame-inch');
+            const resFrameLetter = document.getElementById('res-frame-letter');
+            const resFrameCm = document.getElementById('res-frame-cm');
+            const resFrameNote = document.getElementById('res-frame-note');
+            const resTipText = document.getElementById('res-tip-text');
+
+            // Стилізація активної вкладки
+            function updateTabStyles() {
+                tabButtons.forEach(btn => {
+                    const isActive = btn.dataset.type === state.type;
+                    if (isActive) {
+                        btn.classList.add('bg-[#1f1c1a]', 'border-[#1f1c1a]', 'text-[#ff6e00]', 'shadow-md');
+                        btn.classList.remove('bg-zinc-50', 'border-zinc-200', 'text-zinc-700', 'hover:border-[#ff6e00]');
+                    } else {
+                        btn.classList.remove('bg-[#1f1c1a]', 'border-[#1f1c1a]', 'text-[#ff6e00]', 'shadow-md');
+                        btn.classList.add('bg-zinc-50', 'border-zinc-200', 'text-zinc-700', 'hover:border-[#ff6e00]');
+                    }
+                });
+            }
+
+            // Визначення літерного розміру рами за дюймами
+            function getLetterSize(inches) {
+                if (inches < 13.5) return 'XXS';
+                if (inches < 15.5) return 'XS';
+                if (inches < 17.5) return 'S';
+                if (inches < 19.5) return 'M';
+                if (inches < 21) return 'L';
+                return 'XL';
+            }
+
+            // Підбір коліс за зростом та типом велосипеда
+            function getWheelRecommendation(height, type) {
+                if (type === 'gravel') {
+                    if (height < 150) {
+                        return { size: '26"', alt: 'або 650B', note: 'Компактні колеса для невисокого зросту' };
+                    }
+                    if (height < 163) {
+                        return { size: '650B / 27.5"', alt: '', note: 'Зручний стандарт для менших рам гревела' };
+                    }
+                    return { size: '28" (700C)', alt: 'або 650B', note: 'Класичний стандарт швидкості та накату' };
+                }
+
+                // Дитячі, підліткові та крос-кантрі MTB
+                if (height < 105) {
+                    return { size: '14"', alt: 'або 12"', note: 'Для найменших (приблизно 3–4 роки)' };
+                }
+                if (height < 116) {
+                    return { size: '16"', alt: '', note: 'Дитячий стандарт (приблизно 4–6 років)' };
+                }
+                if (height < 130) {
+                    return { size: '20"', alt: '', note: 'Дитячий велосипед (приблизно 6–8 років)' };
+                }
+                if (height < 145) {
+                    return { size: '24"', alt: '', note: 'Підлітковий розмір (приблизно 8–11 років)' };
+                }
+                if (height < 158) {
+                    return { size: '26"', alt: 'або 27.5"', note: 'Перехідний підлітковий розмір (10–14 років)' };
+                }
+                if (height < 174) {
+                    return { size: '27.5"', alt: 'або 29"', note: 'Універсальні та маневрені колеса' };
+                }
+                return { size: '29"', alt: 'або 27.5"', note: 'Найкращий накат і прохідність для високого зросту' };
+            }
+
+            // Основна функція розрахунку
+            function calculate() {
+                try {
+                    const typeInfo = bikeTypes[state.type] || bikeTypes.kids;
+                    const h = Math.min(210, Math.max(90, Number(state.height) || 150));
+                    const i = Math.min(105, Math.max(35, Number(state.inseam) || 70));
+
+                    badgeEl.textContent = typeInfo.name;
+
+                    // Колеса
+                    const wheels = getWheelRecommendation(h, state.type);
+                    resWheels.textContent = wheels.size;
+                    resWheelsAlt.textContent = wheels.alt;
+                    resWheelsNote.textContent = wheels.note;
+
+                    // Рама
+                    let frameInches = 0;
+                    let frameCm = 0;
+
+                    if (state.type === 'gravel') {
+                        frameCm = Math.round(i * typeInfo.coeff);
+                        frameInches = Math.round(frameCm / 2.54);
+                        resFrameCm.textContent = `(${frameCm} см)`;
+                        resFrameCm.classList.remove('hidden');
+                        resFrameInch.textContent = `${frameInches}"`;
+                        resFrameLetter.textContent = getLetterSize(frameInches);
+                        resFrameNote.textContent = 'Для гревела вказано класичний розмір у сантиметрах та дюймах';
+                        resTipText.textContent = 'Для гревела важливо, щоб рама не була занадто довгою — при правильній посадці ви маєте комфортно діставати до ручок перемикання без надмірного нахилу.';
+                    } else {
+                        frameInches = Math.round(i * typeInfo.coeff * 2) / 2;
+                        resFrameCm.classList.add('hidden');
+                        resFrameInch.textContent = `${frameInches}"`;
+                        resFrameLetter.textContent = getLetterSize(frameInches);
+                        resFrameNote.textContent = state.autoInseam
+                            ? 'Приблизний розрахунок за орієнтовним інсімом (46% від зросту)'
+                            : 'Розраховано за вашим інсімом та типом велосипеда';
+                        resTipText.textContent = state.type === 'kids'
+                            ? 'Коли дитина стоїть над рамою обома ногами на землі, між промежиною і верхньою трубою має залишатися зазор 3–5 см. Це головне правило безпеки.'
+                            : 'Для MTB / крос-кантрі зазор між промежиною та верхньою трубою рами має становити 5–8 см для безпечного зістрибування на бездоріжжі.';
+                    }
+                } catch (err) {
+                    console.error('Помилка розрахунку:', err);
+                }
+            }
+
+            // Перемикання категорій велосипедів
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.type = btn.dataset.type;
+                    updateTabStyles();
+                    calculate();
+                });
+            });
+
+            // Допоміжна функція для орієнтовного інсіму за зростом
+            function estimateInseam(height) {
+                return Math.min(105, Math.max(35, Math.round(height * 0.46)));
+            }
+
+            // Синхронізація зросту
+            function setHeight(val) {
+                const v = Math.min(210, Math.max(90, Number(val) || 90));
+                state.height = v;
+                heightInput.value = v;
+                heightRange.value = v;
+
+                if (state.autoInseam) {
+                    const est = estimateInseam(v);
+                    state.inseam = est;
+                    inseamInput.value = est;
+                    inseamRange.value = est;
+                }
+
+                calculate();
+            }
+            heightRange.addEventListener('input', e => setHeight(e.target.value));
+            heightInput.addEventListener('input', e => {
+                const num = Number(e.target.value);
+                if (num >= 90 && num <= 210) {
+                    state.height = num;
+                    heightRange.value = num;
+                    if (state.autoInseam) {
+                        const est = estimateInseam(num);
+                        state.inseam = est;
+                        inseamInput.value = est;
+                        inseamRange.value = est;
+                    }
+                    calculate();
+                }
+            });
+            heightInput.addEventListener('blur', e => setHeight(e.target.value));
+
+            // Перемикач "Не знаю інсім"
+            autoInseamCheckbox.addEventListener('change', e => {
+                state.autoInseam = e.target.checked;
+                inseamInput.disabled = state.autoInseam;
+                inseamRange.disabled = state.autoInseam;
+                if (state.autoInseam) {
+                    autoInseamNote.classList.remove('hidden');
+                    inseamRange.classList.add('opacity-50', 'pointer-events-none');
+                    inseamInput.classList.add('opacity-60');
+                    const est = estimateInseam(state.height);
+                    state.inseam = est;
+                    inseamInput.value = est;
+                    inseamRange.value = est;
+                } else {
+                    autoInseamNote.classList.add('hidden');
+                    inseamRange.classList.remove('opacity-50', 'pointer-events-none');
+                    inseamInput.classList.remove('opacity-60');
+                }
+                calculate();
+            });
+
+            // Синхронізація інсіму
+            function setInseam(val) {
+                const v = Math.min(105, Math.max(35, Number(val) || 35));
+                state.inseam = v;
+                inseamInput.value = v;
+                inseamRange.value = v;
+                calculate();
+            }
+            inseamRange.addEventListener('input', e => setInseam(e.target.value));
+            inseamInput.addEventListener('input', e => {
+                const num = Number(e.target.value);
+                if (num >= 35 && num <= 105) {
+                    state.inseam = num;
+                    inseamRange.value = num;
+                    calculate();
+                }
+            });
+            inseamInput.addEventListener('blur', e => setInseam(e.target.value));
+
+            // Підказка "Як правильно виміряти?"
+            toggleHelpBtn.addEventListener('click', () => {
+                inseamHelpBox.classList.toggle('hidden');
+            });
+
+            // Кнопка розрахунку
+            calculateBtn.addEventListener('click', () => {
+                calculate();
+                document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+
+            // Початковий запуск
+            updateTabStyles();
+            calculate();
+        })();
+    </script>
+</body>
+</html>
